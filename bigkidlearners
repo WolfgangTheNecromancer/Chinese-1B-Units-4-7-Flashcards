@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chinese Vocab Flashcards (Units 4.1–7.2)</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #f5f5f5; }
+  #controls { margin-top: 10px; }
+  #card { margin: 30px auto; padding: 32px; width: 520px; max-width: 90vw; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+  .unit { font-size: 14px; color: #666; margin-bottom: 8px; }
+  .char { font-size: 44px; margin-bottom: 16px; }
+  .pinyin, .english { font-size: 22px; margin: 6px 0; }
+  button { margin: 6px; padding: 10px 16px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  button.primary { background: #0066ff; color: white; border-color: #0066ff; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  select { padding: 8px; font-size: 16px; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Chinese Flashcards: Units 4.1–7.2</h1>
+
+<div id="controls">
+  <label for="unitFilter">Unit:</label>
+  <select id="unitFilter" onchange="filterByUnit()">
+    <option value="all">All (4.1–7.2)</option>
+    <option value="4.1">4.1</option>
+    <option value="4.2">4.2</option>
+    <option value="5.1">5.1</option>
+    <option value="5.2">5.2</option>
+    <option value="6.1">6.1</option>
+    <option value="6.2">6.2</option>
+    <option value="7.1">7.1</option>
+    <option value="7.2">7.2</option>
+  </select>
+  <button onclick="restart()" title="Reshuffle and start over">Restart</button>
+</div>
+
+<div id="card">
+  <div class="unit" id="unit"></div>
+  <div class="char" id="char"></div>
+  <div class="pinyin" id="pinyin" style="display:none;"></div>
+  <div class="english" id="english" style="display:none;"></div>
+  <div>
+    <button class="primary" onclick="showAnswer()">Show answer</button>
+    <button onclick="nextCard()">Next</button>
+  </div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  // ===== Unit 4.1 =====
+  {unit:"4.1", char:"安娜", pinyin:"Ännà", eng:"Anna"},
+  {unit:"4.1", char:"杯", pinyin:"bēi", eng:"cup; (used for liquid)"},
+  {unit:"4.1", char:"菜", pinyin:"cải", eng:"dish, food"},
+  {unit:"4.1", char:"菜单", pinyin:"càidān", eng:"menu"},
+  {unit:"4.1", char:"茶", pinyin:"chá", eng:"tea"},
+  {unit:"4.1", char:"点(菜)", pinyin:"diễn (cài)", eng:"to order (food)"},
+  {unit:"4.1", char:"饭", pinyin:"fãn", eng:"meal; rice"},
+  {unit:"4.1", char:"饭馆", pinyin:"fànguăn", eng:"restaurant"},
+  {unit:"4.1", char:"给", pinyin:"gěi", eng:"to give"},
+  {unit:"4.1", char:"家", pinyin:"jiā", eng:"(used for restaurants and companies)"},
+  {unit:"4.1", char:"吃饭", pinyin:"chĩ fãn", eng:"to eat"},
+  {unit:"4.1", char:"饺子", pinyin:"jiăozi", eng:"dumplings"},
+  {unit:"4.1", char:"烧鸡", pinyin:"shāojī", eng:"roasted chicken"},
+  {unit:"4.1", char:"好吃", pinyin:"hão chĩ", eng:"tasty (of solid food)"},
+  {unit:"4.1", char:"喝", pinyin:"hē", eng:"to drink; to eat (soup)"},
+  {unit:"4.1", char:"欢迎", pinyin:"huānyíng", eng:"to welcome"},
+  {unit:"4.1", char:"欢迎光临", pinyin:"huānying guanglín", eng:"welcome (to a store/restaurant)"},
+  {unit:"4.1", char:"麻婆豆腐", pinyin:"Mápó Dòufu", eng:"Mapo Tofu"},
+  {unit:"4.1", char:"盘", pinyin:"pán", eng:"plate; (used for plates of food)"},
+  {unit:"4.1", char:"瓶", pinyin:"ping", eng:"bottle; (used for bottles)"},
+  {unit:"4.1", char:"青菜", pinyin:"qīngcài", eng:"green vegetables"},
+  {unit:"4.1", char:"水", pinyin:"shui", eng:"water"},
+  {unit:"4.1", char:"酸辣汤", pinyin:"Suānlàtăng", eng:"Hot and Sour Soup"},
+  {unit:"4.1", char:"坐", pinyin:"zuò", eng:"to sit"},
+  {unit:"4.1", char:"做饭", pinyin:"zuò fãn", eng:"to cook"},
+  {unit:"4.1", char:"中国", pinyin:"Zhongguó", eng:"China"},
+  {unit:"4.1", char:"中国菜", pinyin:"Zhôngguó cài", eng:"Chinese food"},
+  {unit:"4.1", char:"张安娜", pinyin:"Zhãng Ännà", eng:"Zhang Anna"},
+  {unit:"4.1", char:"张", pinyin:"Zhăng", eng:"Zhang"},
+
+  // ===== Unit 4.2 =====
+  {unit:"4.2", char:"啊", pinyin:"a", eng:"(used to make a question less abrupt)"},
+  {unit:"4.2", char:"白饭", pinyin:"báifãn", eng:"white rice (alternate term for * tk)"},
+  {unit:"4.2", char:"不错", pinyin:"bú cuò", eng:"not bad, pretty good"},
+  {unit:"4.2", char:"叉子", pinyin:"chāzi", eng:"fork"},
+  {unit:"4.2", char:"吃饱", pinyin:"chĩ bão", eng:"to be full"},
+  {unit:"4.2", char:"吃素", pinyin:"chĩ sù", eng:"to be vegetarian"},
+  {unit:"4.2", char:"错", pinyin:"cuò", eng:"wrong"},
+  {unit:"4.2", char:"刀子", pinyin:"dāozi", eng:"knife"},
+  {unit:"4.2", char:"结帐", pinyin:"jié zhàng", eng:"to pay the bill"},
+  {unit:"4.2", char:"好喝", pinyin:"hão hē", eng:"tasty (of liquids)"},
+  {unit:"4.2", char:"试", pinyin:"shì", eng:"to try"},
+  {unit:"4.2", char:"太", pinyin:"tài", eng:"too, excessively, extremely"},
+  {unit:"4.2", char:"要", pinyin:"yào", eng:"to want; must; will; should"},
+  {unit:"4.2", char:"一下", pinyin:"yí xià", eng:"a bit"},
+  {unit:"4.2", char:"因为", pinyin:"yīnwèi", eng:"because"},
+  {unit:"4.2", char:"用", pinyin:"yòng", eng:"to use"},
+  {unit:"4.2", char:"怎么样", pinyin:"zěnmeyàng", eng:"how is it"},
+  {unit:"4.2", char:"水果", pinyin:"shuīguǒ", eng:"fruit"},
+  {unit:"4.2", char:"甜", pinyin:"tián", eng:"sweet"},
+  {unit:"4.2", char:"酸", pinyin:"suān", eng:"sour"},
+  {unit:"4.2", char:"早饭", pinyin:"zăofan", eng:"breakfast"},
+  {unit:"4.2", char:"午饭", pinyin:"wufán", eng:"lunch"},
+  {unit:"4.2", char:"晚饭", pinyin:"wănfán", eng:"dinner"},
+  {unit:"4.2", char:"味道", pinyin:"wèidào", eng:"taste, flavor"},
+  {unit:"4.2", char:"为什么", pinyin:"wèishénme", eng:"why"},
+  {unit:"4.2", char:"鸡肉", pinyin:"jī ròu", eng:"chicken"},
+  {unit:"4.2", char:"苦", pinyin:"ků", eng:"bitter"},
+  {unit:"4.2", char:"筷子", pinyin:"kuàizi", eng:"chopsticks"},
+  {unit:"4.2", char:"米饭", pinyin:"mifan", eng:"rice"},
+  {unit:"4.2", char:"牛肉", pinyin:"niú ròu", eng:"beef"},
+  {unit:"4.2", char:"肉", pinyin:"ròu", eng:"meat"},
+  {unit:"4.2", char:"请客", pinyin:"qing kè", eng:"to treat one's guests (i.e. to pay for others)"},
+  {unit:"4.2", char:"买单", pinyin:"măidān", eng:"check; to pay the bill; \"check, please.\""},
+  {unit:"4.2", char:"哦", pinyin:"ò", eng:"oh! (interjection)"},
+
+  // ===== Unit 5.1 =====
+  {unit:"5.1", char:"办公室", pinyin:"bàngöngshì", eng:"office"},
+  {unit:"5.1", char:"本", pinyin:"bėn", eng:"(used for books and bound volumes)"},
+  {unit:"5.1", char:"边", pinyin:"biān", eng:"side"},
+  {unit:"5.1", char:"博物馆", pinyin:"bówùguăn", eng:"museum"},
+  {unit:"5.1", char:"餐厅", pinyin:"cāntīng", eng:"dining hall"},
+  {unit:"5.1", char:"对", pinyin:"duì", eng:"correct; right"},
+  {unit:"5.1", char:"对面", pinyin:"duìmiàn", eng:"across; facing"},
+  {unit:"5.1", char:"跟", pinyin:"gēn", eng:"with"},
+  {unit:"5.1", char:"公寓", pinyin:"göngyù", eng:"apartment"},
+  {unit:"5.1", char:"图书馆", pinyin:"túshūguăn", eng:"library"},
+  {unit:"5.1", char:"介绍", pinyin:"jièshào", eng:"to introduce; introduction"},
+  {unit:"5.1", char:"健身", pinyin:"jiànshẽn", eng:"to work out, to exercise"},
+  {unit:"5.1", char:"健身房", pinyin:"jiànshẽnfáng", eng:"fitness room"},
+  {unit:"5.1", char:"教室", pinyin:"jiàoshì", eng:"classroom"},
+  {unit:"5.1", char:"认识", pinyin:"rènshi", eng:"to know (someone); knowledge"},
+  {unit:"5.1", char:"书", pinyin:"shū", eng:"book"},
+  {unit:"5.1", char:"看书", pinyin:"kàn shū", eng:"to read (books)"},
+  {unit:"5.1", char:"校内", pinyin:"xiào nèi", eng:"on-campus"},
+  {unit:"5.1", char:"校外", pinyin:"xiào wài", eng:"off-campus"},
+  {unit:"5.1", char:"校园", pinyin:"xiàoyuán", eng:"campus"},
+  {unit:"5.1", char:"在", pinyin:"zài", eng:"at, in, on"},
+  {unit:"5.1", char:"哪儿", pinyin:"năr", eng:"where (regional usage in Northern China)"},
+  {unit:"5.1", char:"旁", pinyin:"páng", eng:"side"},
+  {unit:"5.1", char:"旁边", pinyin:"pángbiān", eng:"(by) the side of; next to"},
+  {unit:"5.1", char:"前面", pinyin:"qiánmiàn", eng:"in front of"},
+  {unit:"5.1", char:"活动中心", pinyin:"huódòng zhongxīn", eng:"activity center"},
+  {unit:"5.1", char:"室友", pinyin:"shìyou", eng:"roommate"},
+  {unit:"5.1", char:"礼堂", pinyin:"lĩtáng", eng:"auditorium"},
+  {unit:"5.1", char:"体育馆", pinyin:"tĩyùguăn", eng:"gymnasium"},
+
+  // ===== Unit 5.2 =====
+  {unit:"5.2", char:"厕所", pinyin:"cèsuč", eng:"toilet; bathroom"},
+  {unit:"5.2", char:"厨房", pinyin:"chúfáng", eng:"kitchen"},
+  {unit:"5.2", char:"窗户", pinyin:"chuẩnghu", eng:"window"},
+  {unit:"5.2", char:"床", pinyin:"chuáng", eng:"bed"},
+  {unit:"5.2", char:"到", pinyin:"dào", eng:"(indicates completion or arrival at a goal)"},
+  {unit:"5.2", char:"得", pinyin:"de", eng:"(indicates the potential to achieve an action or goal)"},
+  {unit:"5.2", char:"电视", pinyin:"diànshì", eng:"television"},
+  {unit:"5.2", char:"里", pinyin:"lĩ", eng:"in"},
+  {unit:"5.2", char:"里面", pinyin:"limiàn", eng:"inside, within"},
+  {unit:"5.2", char:"课本", pinyin:"kèběn", eng:"textbook"},
+  {unit:"5.2", char:"客厅", pinyin:"kètīng", eng:"living room"},
+  {unit:"5.2", char:"上(面)", pinyin:"shàng(miàn)", eng:"up; on"},
+  {unit:"5.2", char:"书架", pinyin:"shūjià", eng:"bookshelf"},
+  {unit:"5.2", char:"书桌", pinyin:"shūzhuō", eng:"desk"},
+  {unit:"5.2", char:"宿舍", pinyin:"sùshè", eng:"dormitory"},
+  {unit:"5.2", char:"桌子", pinyin:"zhuōzi", eng:"table"},
+  {unit:"5.2", char:"张", pinyin:"zhãng", eng:"(used for tables, desks, and other flat surfaces)"},
+  {unit:"5.2", char:"间", pinyin:"jiān", eng:"(used for rooms)"},
+  {unit:"5.2", char:"回", pinyin:"hui", eng:"to return"},
+  {unit:"5.2", char:"回去", pinyin:"huíqù", eng:"to return"},
+  {unit:"5.2", char:"事", pinyin:"shì", eng:"thing; matter"},
+  {unit:"5.2", char:"拿", pinyin:"ná", eng:"to hold; to get; to take"},
+  {unit:"5.2", char:"找", pinyin:"zhăo", eng:"to look for"},
+  {unit:"5.2", char:"找到", pinyin:"zhăo dào", eng:"to find"},
+
+  // ===== Unit 6.1 =====
+  {unit:"6.1", char:"百", pinyin:"băi", eng:"hundred"},
+  {unit:"6.1", char:"百货公司", pinyin:"băihuò gỡngsī", eng:"department store"},
+  {unit:"6.1", char:"东西", pinyin:"dōngxi", eng:"thing"},
+  {unit:"6.1", char:"多少", pinyin:"duōshao", eng:"how much; how many"},
+  {unit:"6.1", char:"多少钱", pinyin:"duōshao qián", eng:"how much is it"},
+  {unit:"6.1", char:"钱", pinyin:"qián", eng:"money"},
+  {unit:"6.1", char:"衣服", pinyin:"yīfu", eng:"clothing"},
+  {unit:"6.1", char:"万", pinyin:"wàn", eng:"ten thousand"},
+  {unit:"6.1", char:"元", pinyin:"yuán", eng:"the Chinese dollar (formal)"},
+  {unit:"6.1", char:"毛", pinyin:"máo", eng:"1/10 of a kuai"},
+  {unit:"6.1", char:"分", pinyin:"fen", eng:"1/100 of a kuai"},
+  {unit:"6.1", char:"贵", pinyin:"guì", eng:"expensive"},
+  {unit:"6.1", char:"价钱", pinyin:"jiàqián", eng:"price"},
+  {unit:"6.1", char:"买", pinyin:"măi", eng:"to buy"},
+  {unit:"6.1", char:"卖", pinyin:"mài", eng:"to sell"},
+  {unit:"6.1", char:"购物中心", pinyin:"gòuwù zhōngxīn", eng:"shopping center"},
+  {unit:"6.1", char:"手机", pinyin:"shōujī", eng:"cellular phone"},
+  {unit:"6.1", char:"商店", pinyin:"shãngdiàn", eng:"store; shop"},
+  {unit:"6.1", char:"算了", pinyin:"suàn le", eng:"forget it"},
+  {unit:"6.1", char:"一共", pinyin:"yigòng", eng:"altogether"},
+  {unit:"6.1", char:"怎么买", pinyin:"zěnme mai", eng:"how much does it cost? (colloquial)"},
+  {unit:"6.1", char:"讲价", pinyin:"jiăng jià", eng:"to haggle; to bargain"},
+  {unit:"6.1", char:"付钱", pinyin:"fù qián", eng:"to pay (money)"},
+  {unit:"6.1", char:"电子用品", pinyin:"diànză yòngpin", eng:"electronic device"},
+  {unit:"6.1", char:"用品", pinyin:"yòngpin", eng:"product; goods"},
+  {unit:"6.1", char:"文具", pinyin:"wénjù", eng:"stationary"},
+
+  // ===== Unit 6.2 =====
+  {unit:"6.2", char:"不用", pinyin:"bú yòng", eng:"no need"},
+  {unit:"6.2", char:"担心", pinyin:"dānxīn", eng:"worry"},
+  {unit:"6.2", char:"上", pinyin:"shàng", eng:"last"},
+  {unit:"6.2", char:"上(个)星期", pinyin:"shàng (gè) xīngqī", eng:"last week"},
+  {unit:"6.2", char:"下", pinyin:"xià", eng:"next"},
+  {unit:"6.2", char:"下(个)星期", pinyin:"xià (ge) xīngqī", eng:"next week"},
+  {unit:"6.2", char:"已经", pinyin:"yijīng", eng:"already"},
+  {unit:"6.2", char:"再", pinyin:"zài", eng:"again"},
+  {unit:"6.2", char:"没问题", pinyin:"méi wèntí", eng:"no problem"},
+  {unit:"6.2", char:"刷卡", pinyin:"shuā kă", eng:"to pay with credit card"},
+  {unit:"6.2", char:"收", pinyin:"shou", eng:"to accept; to receive (money)"},
+  {unit:"6.2", char:"收据", pinyin:"shōujù", eng:"receipt"},
+  {unit:"6.2", char:"发票", pinyin:"fāpiào", eng:"receipt"},
+  {unit:"6.2", char:"货币", pinyin:"huòbì", eng:"currency"},
+  {unit:"6.2", char:"卡", pinyin:"kă", eng:"card"},
+  {unit:"6.2", char:"现金", pinyin:"xiànjīn", eng:"cash"},
+  {unit:"6.2", char:"项链", pinyin:"xiàngliàn", eng:"necklace"},
+  {unit:"6.2", char:"所以", pinyin:"suǒyř", eng:"so; therefore"},
+
+  // ===== Unit 7.1 =====
+  {unit:"7.1", char:"北", pinyin:"běi", eng:"north"},
+  {unit:"7.1", char:"北京", pinyin:"Běijīng", eng:"Beijing"},
+  {unit:"7.1", char:"北京烤鸭", pinyin:"Běijīng kăoyā", eng:"Peking Duck"},
+  {unit:"7.1", char:"出生", pinyin:"chūshēng", eng:"to be born"},
+  {unit:"7.1", char:"从", pinyin:"cóng", eng:"from"},
+  {unit:"7.1", char:"但是", pinyin:"dànshì", eng:"but"},
+  {unit:"7.1", char:"地方", pinyin:"dìfang", eng:"place"},
+  {unit:"7.1", char:"东", pinyin:"dỡng", eng:"east"},
+  {unit:"7.1", char:"故宫", pinyin:"Gùgöng", eng:"the Forbidden City"},
+  {unit:"7.1", char:"故乡", pinyin:"gùxiang", eng:"hometown, birthplace"},
+  {unit:"7.1", char:"加州", pinyin:"Jiāzhōu", eng:"California"},
+  {unit:"7.1", char:"今年", pinyin:"jīnnián", eng:"this year"},
+  {unit:"7.1", char:"飞机", pinyin:"fēijī", eng:"airplane"},
+  {unit:"7.1", char:"飞机票", pinyin:"fēijī piào", eng:"plane ticket"},
+  {unit:"7.1", char:"回家", pinyin:"hui jiā", eng:"to go home"},
+  {unit:"7.1", char:"回来", pinyin:"huílai", eng:"to return"},
+  {unit:"7.1", char:"火车", pinyin:"huochē", eng:"train"},
+  {unit:"7.1", char:"火车票", pinyin:"huochẽ piào", eng:"train ticket"},
+  {unit:"7.1", char:"寒假", pinyin:"hánjià", eng:"winter vacation"},
+  {unit:"7.1", char:"老家", pinyin:"lăojiā", eng:"hometown"},
+  {unit:"7.1", char:"南", pinyin:"nán", eng:"south"},
+  {unit:"7.1", char:"西", pinyin:"xĪ", eng:"west"},
+  {unit:"7.1", char:"西班牙", pinyin:"Xībānyá", eng:"Spain"},
+  {unit:"7.1", char:"放假", pinyin:"fångjià", eng:"to go on vacation"},
+  {unit:"7.1", char:"计划", pinyin:"jihuà", eng:"plan; to plan"},
+  {unit:"7.1", char:"长城", pinyin:"Chángchéng", eng:"the Great Wall"},
+  {unit:"7.1", char:"哇", pinyin:"wā", eng:"wow"},
+  {unit:"7.1", char:"爱尔兰", pinyin:"Ài'ěrlán", eng:"Ireland"},
+  {unit:"7.1", char:"波士顿", pinyin:"Böshidùn", eng:"Boston"},
+
+  // ===== Unit 7.2 =====
+  {unit:"7.2", char:"哎呀", pinyin:"āiyā", eng:"oh!"},
+  {unit:"7.2", char:"别", pinyin:"bié", eng:"don't"},
+  {unit:"7.2", char:"车站", pinyin:"chezhàn", eng:"railway or subway station, bus stop"},
+  {unit:"7.2", char:"出租车", pinyin:"chūzūchē", eng:"taxi"},
+  {unit:"7.2", char:"穿过", pinyin:"chuẩn guò", eng:"to cross"},
+  {unit:"7.2", char:"地铁", pinyin:"ditiě", eng:"subway"},
+  {unit:"7.2", char:"地图", pinyin:"dìtú", eng:"map"},
+  {unit:"7.2", char:"大街", pinyin:"dàjiē", eng:"main street; street"},
+  {unit:"7.2", char:"近", pinyin:"jin", eng:"close"},
+  {unit:"7.2", char:"然后", pinyin:"ránhòu", eng:"then"},
+  {unit:"7.2", char:"街", pinyin:"jiē", eng:"street"},
+  {unit:"7.2", char:"开车", pinyin:"kāi chẽ", eng:"to drive (a car)"},
+  {unit:"7.2", char:"停车", pinyin:"tíng chẽ", eng:"to stop a car; to park"},
+  {unit:"7.2", char:"先", pinyin:"xiān", eng:"first"},
+  {unit:"7.2", char:"小心", pinyin:"xiăoxīn", eng:"careful"},
+  {unit:"7.2", char:"左", pinyin:"zuÕ", eng:"left"},
+  {unit:"7.2", char:"右", pinyin:"yòu", eng:"right"},
+  {unit:"7.2", char:"一直", pinyin:"yìzhí", eng:"straight forward"},
+  {unit:"7.2", char:"离", pinyin:"lí", eng:"distant from; apart from"},
+  {unit:"7.2", char:"路", pinyin:"lù", eng:"road"},
+  {unit:"7.2", char:"路口", pinyin:"lùkču", eng:"intersection"},
+  {unit:"7.2", char:"转", pinyin:"zhuăn", eng:"to turn"},
+  {unit:"7.2", char:"知道", pinyin:"zhīdào", eng:"to know (something)"},
+  {unit:"7.2", char:"怎么走", pinyin:"zěnme zču", eng:"how to get to (somewhere)"},
+  {unit:"7.2", char:"自行车", pinyin:"zìxíngchē", eng:"bicycle"},
+  {unit:"7.2", char:"坐", pinyin:"zuÒ", eng:"to ride (in a car, etc.); to travel by"},
+  {unit:"7.2", char:"往", pinyin:"wăng", eng:"toward, in the direction of"},
+  {unit:"7.2", char:"(飞)机场", pinyin:"(fei)jīchăng", eng:"airport"},
+  {unit:"7.2", char:"迷路", pinyin:"mílù", eng:"to be lost"},
+];
+
+// State
+let working = [...ALL_CARDS];
+let current = 0;
+
+// Helpers
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+function showCard() {
+  const c = working[current];
+  document.getElementById("unit").textContent = "Unit " + c.unit;
+  document.getElementById("char").textContent = c.char;
+  document.getElementById("pinyin").textContent = c.pinyin;
+  document.getElementById("english").textContent = c.eng;
+  document.getElementById("pinyin").style.display = "none";
+  document.getElementById("english").style.display = "none";
+}
+function showAnswer() {
+  document.getElementById("pinyin").style.display = "block";
+  document.getElementById("english").style.display = "block";
+}
+function nextCard() {
+  current = (current + 1) % working.length;
+  showCard();
+}
+function restart() {
+  shuffle(working);
+  current = 0;
+  showCard();
+}
+function filterByUnit() {
+  const sel = document.getElementById("unitFilter").value;
+  if (sel === "all") {
+    working = [...ALL_CARDS];
+  } else {
+    working = ALL_CARDS.filter(c => c.unit === sel);
+  }
+  restart();
+}
+
+// Initialize
+shuffle(working);
+showCard();
+</script>
+
+</body>
+</html>
